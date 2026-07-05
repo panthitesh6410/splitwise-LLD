@@ -1,0 +1,32 @@
+Splitwise is expense sharing platform.
+
+Functional Requirements:
+1. User able to add expenses and share them within groups.
+2. There can be group of 2 - 50 members at a time.
+3. Expenses should support multiple currencies
+4. Expense can be divided based on percentage, exact or equally.
+5. User should view its per group credit and debit balance.
+6. User should view its total credit and debit balance across all groups.
+7. User should see with whom what balance is pending
+8. User should be able to settle the balance with other users and per groups as well.
+
+Non-Functional Requirements:
+1. Highly consistent
+2. Highly available
+3. Thread safe
+
+Classes:
+1. User: userId, name, email, phone
+2. Group: groupId, groupName, List<userId> members, List<expenseId>, balanceSheet, getSettlementHistory(), settleBalance(expenseId, userId, amount), addUser(userId), removeUser(userId)
+3. Expense: expenseId, expenseName, description, ExpenseStatus, currency, amount, paidBy, List<userId> participants
+4. BalanceSheet: Map<userId, Map<userId, amount>> (userId -> (userId -> amount))
+5. Currency: currencyCode, currencyName, exchangeRate
+6. ExpenseManager: Map<userId, List<Expense>> expenses, addExpense(), getExpenseById(), getExpensesByGroupId(), getExpensesByUserId()
+7. GroupManager: Map<groupId, Group> groups, addGroup(), getGroupById(), getGroupsByUserId()
+8. UserManager: Map<userId, User> users, addUser(), getUserById(), getUsersByGroupId()
+9. BalanceManager: Map<userId, Map<groupId, amount>> balanceMap, addTransaction(), getBalanceByUserId(), settleBalance()
+10. ExpenseStatus: Enum (PENDING, SETTLED, CANCELLED)
+
+
+Future Scope:
+1. Currency conversion support for expenses in different currencies.
