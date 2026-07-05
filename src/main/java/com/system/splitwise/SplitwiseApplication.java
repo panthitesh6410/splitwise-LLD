@@ -5,6 +5,7 @@ import com.system.splitwise.entities.Group;
 import com.system.splitwise.entities.User;
 import com.system.splitwise.enums.Currency;
 import com.system.splitwise.enums.SplitType;
+import com.system.splitwise.services.BalanceManager;
 import com.system.splitwise.services.ExpenseManager;
 import com.system.splitwise.services.GroupManager;
 import com.system.splitwise.services.UserManager;
@@ -20,8 +21,13 @@ import java.util.Map;
 public class SplitwiseApplication {
 
     public static void main(String[] args) {
-        SpringApplication.run(SplitwiseApplication.class, args);
+        var context = SpringApplication.run(SplitwiseApplication.class, args);
         log.info("Splitwise Application started successfully.");
+
+        UserManager userManager = context.getBean(UserManager.class);
+        GroupManager groupManager = context.getBean(GroupManager.class);
+        ExpenseManager expenseManager = context.getBean(ExpenseManager.class);
+        BalanceManager balanceManager = context.getBean(BalanceManager.class);
 
         User hitesh = new User("Hitesh", "hitesh@example.com", "98989898");
         User buddhi = new User("Buddhi", "buddhi@example.com", "98989898");
@@ -29,7 +35,6 @@ public class SplitwiseApplication {
         User giri = new User("Giri", "giri@example.com", "98989898");
         User geet = new User("Geet", "geet@example.com", "98989898");
 
-        UserManager userManager = new UserManager();
         userManager.addUser(hitesh);
         userManager.addUser(buddhi);
         userManager.addUser(hari);
@@ -44,10 +49,8 @@ public class SplitwiseApplication {
                 geet.getUserId()
         );
 
-        Group group = new Group("Friends Group", memberIds);
-        GroupManager groupManager = new GroupManager();
+        Group group = new Group("Friends Group", memberIds, balanceManager);
         groupManager.addGroup(group);
-        ExpenseManager expenseManager = new ExpenseManager();
 
         // Test 1: EQUAL Split
         log.info("\n\n========== TEST 1: EQUAL SPLIT ==========");
@@ -76,8 +79,7 @@ public class SplitwiseApplication {
         log.info("\n\n========== OVERALL BALANCE SUMMARY ==========");
         for(String userId : group.getMembers()) {
             User user = userManager.getUser(userId);
-            Map<String, Double> balance = group.getBalanceForUser(userId);
-            double totalOwes = balance.values().stream().mapToDouble(Double::doubleValue).sum();
+            double totalOwes = group.getTotalBalanceForUser(userId);
             log.info("User: {} | Total Owes: {}", user.getName(), totalOwes);
         }
     }
