@@ -23,7 +23,6 @@ public class SplitwiseApplication {
         SpringApplication.run(SplitwiseApplication.class, args);
         log.info("Splitwise Application started successfully.");
 
-
         User hitesh = new User("Hitesh", "hitesh@example.com", "98989898");
         User buddhi = new User("Buddhi", "buddhi@example.com", "98989898");
         User hari = new User("Hari", "hari@example.com", "98989898");
@@ -37,41 +36,61 @@ public class SplitwiseApplication {
         userManager.addUser(giri);
         userManager.addUser(geet);
 
-
-        Group group = new Group("Friends Group", List.of(
+        List<String> memberIds = List.of(
                 hitesh.getUserId(),
                 buddhi.getUserId(),
                 hari.getUserId(),
                 giri.getUserId(),
                 geet.getUserId()
-        ));
+        );
 
+        Group group = new Group("Friends Group", memberIds);
         GroupManager groupManager = new GroupManager();
         groupManager.addGroup(group);
-
-        Expense foodOrder = new Expense("Food Order", 1000.0, hitesh.getUserId(), List.of(
-                hitesh.getUserId(),
-                buddhi.getUserId(),
-                hari.getUserId(),
-                giri.getUserId(),
-                geet.getUserId()
-        ), Currency.INR, SplitType.EQUAL);
-
         ExpenseManager expenseManager = new ExpenseManager();
-        expenseManager.addExpense(foodOrder, group.getGroupId());
 
+        // Test 1: EQUAL Split
+        log.info("\n\n========== TEST 1: EQUAL SPLIT ==========");
+        Expense equalExpense = new Expense("Food Order", 1000.0, hitesh.getUserId(), memberIds, Currency.INR, SplitType.EQUAL);
+        expenseManager.addExpense(equalExpense, group.getGroupId());
+        group.addExpense(equalExpense);
+        displayExpenseDetails(equalExpense, "EQUAL Split (1000 ÷ 5 = 200 each)");
 
+        // Test 2: PERCENT Split
+        log.info("\n\n========== TEST 2: PERCENT SPLIT ==========");
+        double[] percentages = {10, 20, 30, 20, 20};
+        Expense percentExpense = new Expense("Party Expenses", 1000.0, buddhi.getUserId(), memberIds, Currency.INR, SplitType.PERCENT, percentages);
+        expenseManager.addExpense(percentExpense, group.getGroupId());
+        group.addExpense(percentExpense);
+        displayExpenseDetails(percentExpense, "PERCENT Split (10%, 20%, 30%, 20%, 20%)");
 
-        // show for all participants how much they owe in group to whom overall (BalanceManager):
+        // Test 3: EXACT Split
+        log.info("\n\n========== TEST 3: EXACT SPLIT ==========");
+        double[] exactAmounts = {100, 150, 250, 200, 300};
+        Expense exactExpense = new Expense("Trip Cost", 1000.0, hari.getUserId(), memberIds, Currency.INR, SplitType.EXACT, exactAmounts);
+        expenseManager.addExpense(exactExpense, group.getGroupId());
+        group.addExpense(exactExpense);
+        displayExpenseDetails(exactExpense, "EXACT Split (100, 150, 250, 200, 300)");
 
+        // Overall Balance Summary
+        log.info("\n\n========== OVERALL BALANCE SUMMARY ==========");
+        for(String userId : group.getMembers()) {
+            User user = userManager.getUser(userId);
+            Map<String, Double> balance = group.getBalanceForUser(userId);
+            double totalOwes = balance.values().stream().mapToDouble(Double::doubleValue).sum();
+            log.info("User: {} | Total Owes: {}", user.getName(), totalOwes);
+        }
+    }
 
-        // settle for one user and check its total balance
-
-        // show balance sheet of this expense
-
-        // check how much
-
-
+    private static void displayExpenseDetails(Expense expense, String title) {
+        log.info(title);
+        log.info("Expense: {} | Amount: {} | Paid By: {}", 
+            expense.getExpenseName(), expense.getAmount(), expense.getPaidBy());
+        log.info("Participant Breakdown:");
+        expense.getParticipants().forEach((userId, amount) ->
+            log.info("  User {} owes: {}", userId, amount)
+        );
     }
 
 }
+

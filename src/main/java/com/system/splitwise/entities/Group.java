@@ -19,6 +19,7 @@ public class Group {
         this.groupId = UUID.randomUUID().toString();
         this.groupName = groupName;
         this.members = members;
+        this.expenses = new java.util.ArrayList<>();
         this.balanceSheet = new BalanceSheet();
     }
 
@@ -32,8 +33,11 @@ public class Group {
 
     public void addExpense(Expense expense) {
         this.expenses.add(expense.getExpenseId());
-        for(String user: this.members) {
-            this.balanceSheet.updateBalanceSheet(expense.getPaidBy(), user, expense.getAmount());
+        for(String participant: expense.getParticipants().keySet()) {
+            double amountOwed = expense.getParticipants().get(participant);
+            if(amountOwed > 0 && !participant.equals(expense.getPaidBy())) {
+                this.balanceSheet.updateBalanceSheet(participant, expense.getPaidBy(), amountOwed);
+            }
         }
     }
 

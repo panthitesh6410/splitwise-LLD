@@ -16,7 +16,8 @@ public class BalanceSheet {
 
     public void updateBalanceSheet(String paidByUserId, String paidToUserId, double amount) {
         balanceSheet.putIfAbsent(paidByUserId, new HashMap<>());
-        balanceSheet.get(paidByUserId).put(paidToUserId, amount);
+        double currentBalance = balanceSheet.get(paidByUserId).getOrDefault(paidToUserId, 0.0);
+        balanceSheet.get(paidByUserId).put(paidToUserId, currentBalance + amount);
     }
     public Map<String, Double> getBalanceForUser(String userId) {
         return balanceSheet.getOrDefault(userId, new HashMap<>());

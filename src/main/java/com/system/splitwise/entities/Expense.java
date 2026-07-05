@@ -28,6 +28,11 @@ public class Expense {
 
     public Expense(String expenseName, double amount, String paidBy, List<String> participantList, Currency expenseCurrency, SplitType splitType)
     {
+        this(expenseName, amount, paidBy, participantList, expenseCurrency, splitType, new double[0]);
+    }
+
+    public Expense(String expenseName, double amount, String paidBy, List<String> participantList, Currency expenseCurrency, SplitType splitType, double[] splitValues)
+    {
         this.expenseId = UUID.randomUUID().toString();
         this.expenseName = expenseName;
         this.amount = amount;
@@ -36,13 +41,12 @@ public class Expense {
         this.splitType = splitType;
         this.participants = new ConcurrentHashMap<>();
         this.expenseDate = new Timestamp(System.currentTimeMillis());
-        calculateParticipantsOwesBySplitType(splitType, participantList);
+        calculateParticipantsOwesBySplitType(splitType, participantList, splitValues);
     }
 
-    private void calculateParticipantsOwesBySplitType(SplitType splitType, List<String> participantList) {
+    private void calculateParticipantsOwesBySplitType(SplitType splitType, List<String> participantList, double[] splitValues) {
         ISplitCalculator splitCalculator = SplitFactory.getSplitType(splitType);
-        double[] splits = splitCalculator.calculateSplit(amount, participantList.size(), new double[0]);
-        // make an entry in map object
+        double[] splits = splitCalculator.calculateSplit(amount, participantList.size(), splitValues);
         for(int i=0; i<participantList.size(); i++){
             participants.put(participantList.get(i), splits[i]);
         }
